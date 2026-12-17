@@ -19,6 +19,9 @@ Implemented packages (not released):
 - [`config`](config/) — scoped preference resolution and validated, in-memory configuration migrations.
 - [`trust`](trust/) — explicit public CA trust configuration for TLS clients.
 - [`discovery`](discovery/) — configured provider metadata and observed capabilities.
+- [`mcpmeta`](mcpmeta/) — bounded MCP tool catalog and explicit visibility filter.
+- [`models`](models/) — configured OpenAI-compatible model listing adapter.
+- [`audit`](audit/) — minimal correlated audit records and standard CloudEvents projection.
 
 See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
 
@@ -35,7 +38,7 @@ This is an illustrative future version, not an available release. Import only th
 ## Development
 
 - Go API minimum: 1.26.0. Use a currently supported and patched toolchain; CI starts with Go 1.26.12.
-- Standards-backed adapters use pinned go-oidc and jsonschema-go SDKs; see [dependency inventory](docs/dependencies.md).
+- Standards-backed adapters use pinned go-oidc, jsonschema-go, MCP and CloudEvents SDKs; see [dependency inventory](docs/dependencies.md).
 - Run `go fmt ./...`, `go vet ./...`, `go build ./...` and `go test -race -count=1 ./...`.
 
 Read [Architecture](docs/architecture.md), [Module acceptance](docs/module-contract.md) and [AGENTS.md](AGENTS.md) before introducing a package.

@@ -21,6 +21,9 @@ Start with one Go module and one release stream. A package is a source-level bou
 | config (implemented) | Explicit managed/preferences layers, provenance and versioned document transformations | Product schemas, authorization, file/DB migrations, persistence |
 | trust (implemented) | Explicit platform/additive or private public CA trust for TLS clients | Certificate issuance, key discovery, insecure modes |
 | discovery (implemented) | Configured provider metadata, exact declared capabilities and explicit probe observations | Automatic endpoint scanning, global service registry, authorization |
+| mcpmeta (implemented) | Authorized-session MCP tool metadata and visibility projection | Tool execution, sessions, OAuth flow, grants |
+| models (implemented) | Explicit OpenAI-compatible model listing | Model inference, provider-specific routing, capability guessing |
+| audit (implemented) | Validated correlated records, sink contract and CloudEvents projection | Durable/immutable store, transactional outbox, retention and event broker |
 | speech | Provider-neutral STT/TTS contracts on demonstrated reuse | Bundling models or engines, assuming fixed providers |
 
 First extract and qualify one small existing candidate (apierror or preflight). Verify actual source and license, compare existing SDKs, preserve behavior and tests, then demonstrate consumer use without product-internal imports. Start with an isolated consumer test; do not modify an active product release branch.
