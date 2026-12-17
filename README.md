@@ -10,6 +10,10 @@ First implemented packages (not released):
 
 - [`apierror`](apierror/) — typed API errors and RFC 9457 problem details.
 - [`preflight`](preflight/) — ordered, context-aware checks with safe public results.
+- [`identity`](identity/) — trusted principal metadata and context snapshots.
+- [`tenancy`](tenancy/) — explicit tenant selection against authoritative memberships.
+- [`authorization`](authorization/) — immutable, configurable role grants and explicit denials.
+- [`credential`](credential/) — scoped opaque secret resolver contract.
 
 See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
 
