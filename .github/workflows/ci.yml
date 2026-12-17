@@ -4,13 +4,21 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional reviewed release version, for example v0.2.0
+        type: string
+      prerelease:
+        description: Label the GitHub release as a pre-release
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -54,3 +62,103 @@ jobs:
           go mod edit -replace="github.com/mcpdev80/corekit=$GITHUB_WORKSPACE"
           GOPROXY=off go mod tidy
           GOPROXY=off go test -race -count=1 ./...
+      - name: Record release evidence
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = mcpdev80/corekit
+          test "$GITHUB_REF" = refs/heads/main
+          number='(0|[1-9][0-9]*)'
+          identifier="($number|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          [[ "$RELEASE_TAG" =~ ^v[01]\.$number\.$number(-$identifier(\.$identifier)*)?$ ]]
+          git tag "$RELEASE_TAG" "$GITHUB_SHA"
+          evidence="$RUNNER_TEMP/corekit-release"
+          mkdir -p "$evidence"
+          GOBIN="$RUNNER_TEMP" go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0
+          "$RUNNER_TEMP/cyclonedx-gomod" mod -licenses -type library -json -output "$evidence/corekit.cdx.json" .
+          jq -e --arg tag "$RELEASE_TAG" '.metadata.component.version == $tag' "$evidence/corekit.cdx.json"
+          jq -n --arg version "$RELEASE_TAG" --arg commit "$GITHUB_SHA" \
+            --arg tree "$(git rev-parse HEAD^{tree})" \
+            --arg workflow "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{module: "github.com/mcpdev80/corekit", $version, $commit, $tree, $workflow}' > "$evidence/provenance.json"
+          (cd "$evidence" && sha256sum corekit.cdx.json provenance.json > SHA256SUMS)
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        with:
+          name: corekit-release-evidence
+          path: ${{ runner.temp }}/corekit-release/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'mcpdev80/corekit' && inputs.release_tag != ''
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: corekit-release-evidence
+          path: evidence
+      - name: Publish reviewed main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -eu
+          (cd evidence && sha256sum -c SHA256SUMS)
+          jq -e --arg sha "$GITHUB_SHA" --arg tag "$RELEASE_TAG" \
+            '.commit == $sha and .version == $tag' evidence/provenance.json
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          remote_tag="$(git ls-remote --refs "$url" "refs/tags/$RELEASE_TAG")"
+          if test -z "$remote_tag"; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" --silent
+          else
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
+            if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              test "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+              exit 0
+            fi
+          fi
+          release_flags=()
+          if [[ "$PRERELEASE" == true || "$RELEASE_TAG" == v0.* || "$RELEASE_TAG" == *-* ]]; then
+            release_flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$RELEASE_TAG" evidence/corekit.cdx.json evidence/provenance.json evidence/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${release_flags[@]}"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          check-latest: false
+          cache: false
+      - name: Verify published Go module on the public proxy
+        env:
+          GOENV: 'off'
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+          GONOSUMDB: none
+          GONOPROXY: none
+          GOWORK: 'off'
+          GOTOOLCHAIN: local
+        run: |
+          set -eu
+          export GOMODCACHE="$RUNNER_TEMP/corekit-public-download"
+          module="github.com/mcpdev80/corekit@$RELEASE_TAG"
+          for delay in 1 4 16 32; do
+            if go mod download -json "$module" > "$RUNNER_TEMP/published-module.json"; then
+              jq -e --arg sha "$GITHUB_SHA" --arg tag "$RELEASE_TAG" \
+                '.Version == $tag and (.Sum | startswith("h1:")) and .Origin.Hash == $sha' \
+                "$RUNNER_TEMP/published-module.json"
+              jq '{Path, Version, Sum, GoModSum, Origin}' "$RUNNER_TEMP/published-module.json" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          cat "$RUNNER_TEMP/published-module.json" >&2
+          exit 1
