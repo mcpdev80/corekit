@@ -40,3 +40,15 @@ jobs:
           go vet ./...
           go build ./...
           go test -race -count=1 ./...
+      - name: Verify isolated external Go consumer
+        run: |
+          set -eu
+          consumer="$(mktemp -d)"
+          trap 'rm -rf "$consumer"' EXIT
+          cp testdata/consumer/*_test.go "$consumer/"
+          cd "$consumer"
+          go mod init example.invalid/corekit-consumer
+          go mod edit -require=github.com/mcpdev80/corekit@v0.0.0
+          go mod edit -replace="github.com/mcpdev80/corekit=$GITHUB_WORKSPACE"
+          GOPROXY=off go mod tidy
+          GOPROXY=off go test -race -count=1 ./...
