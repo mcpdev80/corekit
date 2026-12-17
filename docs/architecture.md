@@ -14,10 +14,10 @@ Start with one Go module and one release stream. A package is a source-level bou
 | --- | --- | --- |
 | apierror (implemented) | Safe typed error classification and RFC 9457 projection | Product-specific errors and authorization policy |
 | preflight (implemented) | Ordered, cooperatively cancellable checks and safe typed outcomes | Orchestration, network scanning, provisioning |
-| identity (implemented contract) | Trusted principal metadata and claim representation | IAM server, product roles, browser session ownership |
+| identity / oidc (implemented) | Trusted principal metadata and provider-neutral ID-token verification | IAM server, product roles, browser session ownership |
 | tenancy / authorization (implemented contracts) | Explicitly selected tenant scope and configurable exact role grants | Universal application authorization or shared user database |
 | credential (implemented contract) | Opaque scoped secret references and resolver interface | A new secret store, logging credential material |
-| schema | Reusable schema loading/validation only if existing libraries need a thin shared adapter | Product-owned schemas, custom schema language |
+| schema (implemented) | Offline canonical-ID registry and SDK instance validation | Product-owned schemas, custom schema language |
 | discovery | Configured provider capability discovery and status contracts | Automatic endpoint scanning, global service registry |
 | speech | Provider-neutral STT/TTS contracts on demonstrated reuse | Bundling models or engines, assuming fixed providers |
 
