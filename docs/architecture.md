@@ -18,6 +18,7 @@ Start with one Go module and one release stream. A package is a source-level bou
 | tenancy / authorization (implemented contracts) | Explicitly selected tenant scope and configurable exact role grants | Universal application authorization or shared user database |
 | credential (implemented contract) | Opaque scoped secret references and resolver interface | A new secret store, logging credential material |
 | schema (implemented) | Offline canonical-ID registry and SDK instance validation | Product-owned schemas, custom schema language |
+| config (implemented) | Explicit managed/preferences layers, provenance and versioned document transformations | Product schemas, authorization, file/DB migrations, persistence |
 | discovery | Configured provider capability discovery and status contracts | Automatic endpoint scanning, global service registry |
 | speech | Provider-neutral STT/TTS contracts on demonstrated reuse | Bundling models or engines, assuming fixed providers |
 

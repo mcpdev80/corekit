@@ -1,0 +1,17 @@
+# Scoped configuration
+
+The `config` package is a small in-process library. It is not a configuration server, parser for arbitrary file formats, or authorization system.
+
+- **Managed settings:** application loads authorized built-in, organization and team configuration. Do not populate managed scopes from user requests.
+- **Preferences:** application resolves authorized user, repository and invocation inputs. Supply the set of whole top-level keys writable by this actor for the selected tenant and context. Empty allowlist denies all preference writes. Multiple scopes are applied in deterministic order; later sources win only for authorized keys.
+- **Validation:** supply a trusted, side-effect-free validator that checks the final configuration against all applicable constraints. Use the existing `schema.Registry` for JSON Schema 2020-12 or typed Go configuration plus domain invariants. A personal model preference, for example, must still select an available, centrally allowed model. Do not make authorization decisions from provenance or source digests.
+- **Document:** `map[string]json.RawMessage` represents already-decoded top-level properties. The library snapshots and checks JSON value syntax, not the semantics of duplicate object members, Unicode escapes or numeric precision. Ingress must reject ambiguous duplicate members, apply size/depth limits, and use consistent, sufficiently precise decoding for validation and subsequent use. Unknown and nested fields are governed by application schemas. A whole property is replaced, not recursively merged; explicit null is a JSON value, not deletion. Keep sensitive and user-writable fields in distinct top-level properties.
+- **Secrets:** use opaque references to configured credential backends, not secret values. Do not publish raw document data, private identities or config fingerprints outside authorized boundaries. There is no secret discovery or storage.
+- **Persistence:** caller must enforce tenant and actor permissions, implement optimistic revision checks, and commit validated output atomically. No filesystem, database, network or process environment is accessed by the package.
+- **Concurrency:** independent inputs can be resolved concurrently. Do not concurrently mutate maps, raw byte slices, validator registries or callbacks passed to the package. Returned data is independent of the input snapshots.
+
+## Document version transitions
+
+Use explicit version identifiers (for example JSON Schema root IDs), one approved outgoing migration per version, and a validator for every version used. `Migrate` validates the source, prepares each intermediate document, validates it and returns a fresh result only after the target is valid. Missing/ambiguous paths and cycles on the requested path fail before any transform runs. An already-current document is validated and copied. Callbacks must be side-effect free; cancellation is cooperative. There is no implicit downgrade, automatic migration registration, data storage, backup, or transactional rollback. Apply the result through your existing atomic storage API with revision validation, keeping the prior version if anything fails.
+
+The isolated test in `testdata/consumer/config_test.go` demonstrates the standard JSON Schema adapter, central/personal settings, and a version transition. This is synthetic and does not connect to a real application, database, Authentik, OpenBao or external provider.
