@@ -16,6 +16,7 @@ Implemented packages (not released):
 - [`credential`](credential/) — scoped opaque secret resolver contract.
 - [`oidc`](oidc/) — ID-token verification with standard OIDC discovery and explicit client/nonce binding.
 - [`schema`](schema/) — offline JSON Schema 2020-12 registry and instance validation.
+- [`config`](config/) — scoped preference resolution and validated, in-memory configuration migrations.
 
 See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
 
