@@ -6,7 +6,7 @@ CoreKit is an Apache-2.0 licensed Go library, not an application platform, agent
 
 ## Status
 
-Implemented packages (not released):
+Implemented packages for the v0.1.0 pre-stable foundation:
 
 - [`apierror`](apierror/) — typed API errors and RFC 9457 problem details.
 - [`preflight`](preflight/) — ordered, context-aware checks with safe public results.
@@ -23,17 +23,17 @@ Implemented packages (not released):
 - [`models`](models/) — configured OpenAI-compatible model listing adapter.
 - [`audit`](audit/) — minimal correlated audit records and standard CloudEvents projection.
 
-See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
+See [reuse evidence and attribution](docs/reuse.md) and [release notes](https://github.com/mcpdev80/corekit/releases). Other candidates are documented in [Architecture](docs/architecture.md).
 
 ## Integration
 
-After the first reviewed release, consumers will use standard Go modules and pin an explicit version:
+Use standard Go modules and pin the published v0.1.0 tag explicitly:
 
 ```sh
 go get github.com/mcpdev80/corekit@v0.1.0
 ```
 
-This is an illustrative future version, not an available release. Import only the packages needed. No private credentials, product checkout, Go workspace or local replace directive should be required to consume a published version.
+CoreKit v0.x is pre-stable and not yet qualified for production use. Import only the packages needed; verify actual product integrations and apply your application-specific security and operational controls. No private credentials, product checkout, Go workspace or local replace directive should be required to consume a published version.
 
 ## Development
 
