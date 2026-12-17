@@ -12,7 +12,21 @@ CoreKit uses the Go standard library for all core contracts. The standards adapt
 | golang.org/x/oauth2 | v0.36.0 | Transitive OAuth2 SDK | BSD-3-Clause |
 | github.com/google/go-cmp | v0.7.0 | Upstream SDK test dependency | BSD-3-Clause |
 
-Other transitive and test dependency versions are recorded in go.mod/go.sum; all additions are upstream modules rather than vendored code. Deployment consumers must review a complete dependency/license inventory, including SDK transitive dependencies.
+Additional runtime indirect modules (license files checked at the pinned upstream versions):
+
+| Module | Version | License |
+| --- | --- | --- |
+| github.com/json-iterator/go | v1.1.12 | MIT |
+| github.com/modern-go/concurrent | v0.0.0-20180306012644-bacd9c7ef1dd | Apache-2.0 |
+| github.com/modern-go/reflect2 | v1.0.2 | Apache-2.0 |
+| github.com/segmentio/asm | v1.1.3 | MIT |
+| github.com/segmentio/encoding | v0.5.4 | MIT |
+| github.com/yosida95/uritemplate/v3 | v3.0.2 | BSD-3-Clause |
+| golang.org/x/sync | v0.20.0 | BSD-3-Clause |
+| golang.org/x/sys | v0.41.0 | BSD-3-Clause |
+| golang.org/x/time | v0.15.0 | BSD-3-Clause |
+
+Additional upstream test/tool checksums retained by Go tidy include golang-jwt/jwt/v5 (MIT), golang.org/x/tools (BSD-3-Clause), testify (MIT), go-spew (ISC), go-difflib (BSD-3-Clause), and yaml.v3 (MIT/Apache-2.0). Go module-graph-only checksums are not claims of linked runtime code. All additions are upstream modules rather than vendored code. Deployment consumers must still generate their complete distribution-specific SBOM/license inventory and examine dependency advisories.
 
 Official references: [MCP SDK releases and license](https://github.com/modelcontextprotocol/go-sdk/releases), [MCP SDK licensing](https://github.com/modelcontextprotocol/go-sdk/blob/v1.9.1/LICENSE), [CloudEvents SDK releases](https://github.com/cloudevents/sdk-go/releases), [go-oidc releases](https://github.com/coreos/go-oidc/releases), [jsonschema-go releases](https://github.com/google/jsonschema-go/releases), [JOSE releases](https://github.com/go-jose/go-jose/releases), [OAuth2 Go module](https://github.com/golang/oauth2), [go-cmp](https://github.com/google/go-cmp).
 
