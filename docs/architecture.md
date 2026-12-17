@@ -8,11 +8,11 @@ CoreKit provides small, reusable technical building blocks. Products retain thei
 
 Start with one Go module and one release stream. A package is a source-level boundary, not a process, server or independently versioned module. Place public packages at the module root, and hide implementation details in internal packages when warranted. Split a separately versioned Go module only when real consumer needs justify independent compatibility or release cycles. Do not create speculative placeholder packages.
 
-## Candidate boundaries (not implemented)
+## Package boundaries and candidates
 
 | Candidate | Responsibility | Explicitly out of scope |
 | --- | --- | --- |
-| apierror | Safe typed error classification and boundary adapters | Product-specific errors and HTTP status policy |
+| apierror (implemented) | Safe typed error classification and RFC 9457 projection | Product-specific errors and authorization policy |
 | preflight | Small, cancellable connection/validation checks and typed outcomes | Orchestration, network scanning, provisioning |
 | identity | Verified principal and claim representation with standard SDK adapters | IAM server, product roles, browser session ownership |
 | tenancy / policy | Narrow scope and decision contracts, if proven reusable | Universal application authorization or shared user database |
