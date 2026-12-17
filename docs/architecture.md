@@ -13,7 +13,7 @@ Start with one Go module and one release stream. A package is a source-level bou
 | Candidate | Responsibility | Explicitly out of scope |
 | --- | --- | --- |
 | apierror (implemented) | Safe typed error classification and RFC 9457 projection | Product-specific errors and authorization policy |
-| preflight | Small, cancellable connection/validation checks and typed outcomes | Orchestration, network scanning, provisioning |
+| preflight (implemented) | Ordered, cooperatively cancellable checks and safe typed outcomes | Orchestration, network scanning, provisioning |
 | identity | Verified principal and claim representation with standard SDK adapters | IAM server, product roles, browser session ownership |
 | tenancy / policy | Narrow scope and decision contracts, if proven reusable | Universal application authorization or shared user database |
 | secret | Opaque secret reference and resolver interfaces; optional adapters | A new secret store, logging credential material |
