@@ -13,3 +13,14 @@ Existing uses include BaseHarbor's [HTTP security middleware](https://github.com
 - Verification: preserved source regression tests, added table/negative tests and an isolated external Go-module HTTP consumer test. The external fixture validates public imports and runtime behavior; it is not a real BaseHarbor or AI Workspace integration. Actual product migrations require dedicated review.
 
 Do not insert upstream diagnostics, tokens, private URLs or secret values into public messages, and do not log full error structures or error chains without a separately applied logging policy. Applications own authentication, resource-level authorization, response status and safe message selection.
+
+## preflight
+
+Source: [BaseHarbor internal/preflight/preflight.go](https://github.com/mcpdev80/baseharbor/blob/122186edd0d36ca7057b2e0aa729912ef5f0b9e6/internal/preflight/preflight.go) and [original tests](https://github.com/mcpdev80/baseharbor/blob/122186edd0d36ca7057b2e0aa729912ef5f0b9e6/internal/preflight/preflight_test.go), same Apache-2.0 snapshot. Observed consumers: [app lifecycle](https://github.com/mcpdev80/baseharbor/blob/122186edd0d36ca7057b2e0aa729912ef5f0b9e6/cmd/baha/app_lifecycle.go) and [app preflight](https://github.com/mcpdev80/baseharbor/blob/122186edd0d36ca7057b2e0aa729912ef5f0b9e6/cmd/baha/app_commands.go).
+
+- Retained: ordered synchronous checks, separate timeout budgets bounded by the parent context, all-required-pass aggregate, internal typed error identity, OK/FAIL text for required checks.
+- Modified: raw cause text is no longer copied into public details. Authors can provide a reviewed public FailureDetail. Optional checks must be explicitly marked; they remain visible and do not by themselves fail the aggregate. Cancellation fails the aggregate, and later callbacks are skipped. Missing callbacks fail safely. Format returns writer errors; WARN is only for failed optional checks. Context deadlines are cooperative, not hard interruption. The original deadline test uses Go's standard fake-clock synctest to avoid timing flakes.
+- Excluded: all actual network/provisioning checks, product-specific capability policy, and runtime dependencies. The Go standard library's context/errors/io primitives suffice; no workflow engine is warranted. Callers own the timeout policy, selected endpoints and provider SDKs.
+- Verification: preserved the original two behavioral regressions, added cancellation, safe serialization, optional and required checks, independent and parent deadline, missing callback and writer-error tests. The external fixture models an onboarding consumer using both packages. No product integration or real provider connection is claimed.
+
+The public check name and optional safe detail must not contain secrets or raw diagnostics. A preflight pass is only evidence that the explicitly configured callbacks passed; it is not an authorization decision or a guarantee of application health.

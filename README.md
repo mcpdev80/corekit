@@ -6,7 +6,12 @@ CoreKit is an Apache-2.0 licensed Go library, not an application platform, agent
 
 ## Status
 
-First implemented package (not released): [`apierror`](apierror/) — typed API errors and RFC 9457 problem details. See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
+First implemented packages (not released):
+
+- [`apierror`](apierror/) — typed API errors and RFC 9457 problem details.
+- [`preflight`](preflight/) — ordered, context-aware checks with safe public results.
+
+See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
 
 ## Integration
 
