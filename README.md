@@ -6,7 +6,7 @@ CoreKit is an Apache-2.0 licensed Go library, not an application platform, agent
 
 ## Status
 
-First implemented packages (not released):
+Implemented packages (not released):
 
 - [`apierror`](apierror/) — typed API errors and RFC 9457 problem details.
 - [`preflight`](preflight/) — ordered, context-aware checks with safe public results.
@@ -14,6 +14,8 @@ First implemented packages (not released):
 - [`tenancy`](tenancy/) — explicit tenant selection against authoritative memberships.
 - [`authorization`](authorization/) — immutable, configurable role grants and explicit denials.
 - [`credential`](credential/) — scoped opaque secret resolver contract.
+- [`oidc`](oidc/) — ID-token verification with standard OIDC discovery and explicit client/nonce binding.
+- [`schema`](schema/) — offline JSON Schema 2020-12 registry and instance validation.
 
 See [reuse evidence and attribution](docs/reuse.md). Other candidates are documented in [Architecture](docs/architecture.md).
 
@@ -30,7 +32,7 @@ This is an illustrative future version, not an available release. Import only th
 ## Development
 
 - Go API minimum: 1.26.0. Use a currently supported and patched toolchain; CI starts with Go 1.26.12.
-- No third-party dependencies at bootstrap.
+- Standards-backed adapters use pinned go-oidc and jsonschema-go SDKs; see [dependency inventory](docs/dependencies.md).
 - Run `go fmt ./...`, `go vet ./...`, `go build ./...` and `go test -race -count=1 ./...`.
 
 Read [Architecture](docs/architecture.md), [Module acceptance](docs/module-contract.md) and [AGENTS.md](AGENTS.md) before introducing a package.
