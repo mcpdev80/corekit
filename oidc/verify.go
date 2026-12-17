@@ -7,8 +7,6 @@ package oidc
 import (
 	"context"
 	"crypto/subtle"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/json"
 	"net/http"
 	"sort"
@@ -16,6 +14,7 @@ import (
 
 	sdk "github.com/coreos/go-oidc/v3/oidc"
 	"github.com/mcpdev80/corekit/identity"
+	"github.com/mcpdev80/corekit/trust"
 )
 
 // Verifier uses upstream discovery, JWKS and signature verification with
@@ -33,17 +32,14 @@ func New(ctx context.Context, cfg Config) (*Verifier, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
+	tlsConfig, err := trust.ClientConfig(trust.Options{PEM: cfg.TrustPEM})
+	if err != nil {
+		return nil, ErrInvalidConfig
+	}
 	transport := &http.Transport{
 		Proxy:             http.ProxyFromEnvironment,
 		ForceAttemptHTTP2: true,
-		TLSClientConfig:   &tls.Config{MinVersion: tls.VersionTLS12},
-	}
-	if len(cfg.TrustPEM) != 0 {
-		pool, err := x509.SystemCertPool()
-		if err != nil || pool == nil || !pool.AppendCertsFromPEM(cfg.TrustPEM) {
-			return nil, ErrInvalidConfig
-		}
-		transport.TLSClientConfig.RootCAs = pool
+		TLSClientConfig:   tlsConfig,
 	}
 	timeout := cfg.HTTPTimeout
 	if timeout == 0 {
